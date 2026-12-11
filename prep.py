@@ -59,3 +59,50 @@ def clean_customers(raw):
     for col in INT_COLUMNS:
         df[col] = df[col].astype(int)
     return df[columns].reset_index(drop=True)
+
+
+def churn_rate_by(df, column):
+    """Churn rate in % for each value of column, 1 decimal, sorted A-Z / smallest first."""
+    return (df.groupby(column)["churned"].mean() * 100).round(1).sort_index()
+
+
+def save_eda_chart(df, path):
+    """Two bar charts side by side: churn % by payment_mode and by support calls."""
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+    for ax, col, colour in [
+        (axes[0], "payment_mode", "#4C72B0"),
+        (axes[1], "support_calls_last_3m", "#DD8452"),
+    ]:
+        rates = churn_rate_by(df, col)
+        ax.bar(rates.index.astype(str), rates.values, color=colour)
+        ax.set_title(f"Churn % by {col}")
+        ax.set_xlabel(col)
+        ax.set_ylabel("Churn rate (%)")
+        for x, v in zip(rates.index.astype(str), rates.values):
+            ax.text(x, v + 1, f"{v}", ha="center", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    path = argv[0] if argv else DEFAULT_PATH
+
+    raw = load_raw(path)
+    clean = clean_customers(raw)
+
+    print(f"Raw rows: {len(raw)}")
+    print(f"Clean rows: {len(clean)}")
+    print(f"Churn rate: {clean['churned'].mean() * 100:.1f}%")
+    print(f"Missing avg_speed_mbps: {clean['avg_speed_mbps'].isna().sum()}")
+
+    os.makedirs(OUT_DIR, exist_ok=True)
+    clean.to_csv(os.path.join(OUT_DIR, "customers_clean.csv"), index=False)
+    save_eda_chart(clean, os.path.join(OUT_DIR, "eda.png"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
