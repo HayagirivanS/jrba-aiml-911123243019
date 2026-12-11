@@ -48,4 +48,15 @@ def test_split_and_scale_fits_on_training_rows_only():
     y = [0] * 28 + [1] * 12
     X_train, X_test, y_train, y_test, scaler = ml_utils.split_and_scale(X, y)
     assert len(X_train) == 30 and len(X_test) == 10 and sum(y_test) == 3
-    assert abs(X_train.mean(axis=0)).max() < 1e-6       
+    assert abs(X_train.mean(axis=0)).max() < 1e-6      
+
+def test_confusion_counts_fp_and_fn():
+    y_true = [1, 0, 1, 1, 0, 0, 1, 0]
+    y_pred = [1, 0, 0, 1, 1, 0, 0, 0]
+    assert ml_utils.confusion_counts(y_true, y_pred) == (3, 1, 2, 2)
+
+
+def test_precision_recall_values():
+    y_true = [1, 0, 1, 1, 0, 0, 1, 0]
+    y_pred = [1, 0, 0, 1, 1, 0, 0, 0]
+    assert ml_utils.precision_recall(y_true, y_pred) == (0.667, 0.5)
