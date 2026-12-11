@@ -51,3 +51,8 @@ def f1(precision, recall):
     if precision + recall == 0:
         return 0.0
     return round((precision + recall) / 2, 3)
+
+
+def apply_threshold(probabilities, threshold=0.5):
+    """Return 1 when the churn probability is AT LEAST the threshold, else 0."""
+    return [1 if p >= threshold else 0 for p in probabilities]
